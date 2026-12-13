@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Browse Events — CampusEvents</title>
+  <link rel="stylesheet" href="assets/css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .page-hero {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      padding: 2.5rem 0;
+      color: var(--white);
+    }
+    .page-hero h1 { color: var(--white); font-size: 1.8rem; }
+    .page-hero p  { color: rgba(255,255,255,0.65); margin-top: 0.3rem; }
+
+    .filters-bar {
+      background: var(--white);
+      padding: 1.25rem 0;
+      border-bottom: 1px solid var(--gray-200);
+      position: sticky;
+      top: 68px;
+      z-index: 100;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .filters-inner {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+    }
+    .search-wrap i {
+      position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%);
+      color: var(--gray-400); font-size: 0.9rem;
+    }
+    .search-wrap input {
+      width: 100%;
+      padding: 0.6rem 0.9rem 0.6rem 2.4rem;
+      border: 1.5px solid var(--gray-200);
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      color: var(--gray-700);
+      transition: var(--transition);
+    }
+    .search-wrap input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201,162,39,0.15); outline: none; }
+
+    .filter-pill {
+      padding: 0.5rem 1rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--gray-200);
+      font-size: 0.82rem;
+      font-weight: 600;
+      background: var(--white);
+      color: var(--gray-500);
+      transition: var(--transition);
+      cursor: pointer;
+    }
+    .filter-pill:hover  { border-color: var(--gold); color: var(--gold); }
+    .filter-pill.active { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+
+    .events-section { padding: 2.5rem 0 4rem; }
+
+    .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+
+    .event-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--gray-100);
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+    .event-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+
+    .event-img {
+      width: 100%; height: 185px; object-fit: cover;
+      position: relative;
+    }
+
+    .event-img-wrap { position: relative; }
+    .event-img-wrap .cat-badge {
+      position: absolute; top: 0.75rem; left: 0.75rem;
+    }
+    .event-img-wrap .full-badge {
+      position: absolute; top: 0.75rem; right: 0.75rem;
+      background: var(--danger); color: #fff;
+      padding: 0.2rem 0.5rem; border-radius: 100px;
+      font-size: 0.72rem; font-weight: 700;
+    }
+
+    .event-body { padding: 1.2rem; flex: 1; display: flex; flex-direction: column; }
+    .event-title { font-size: 1rem; font-weight: 700; color: var(--navy); margin: 0.4rem 0 0.5rem; line-height: 1.35; }
+    .event-desc { font-size: 0.82rem; color: var(--gray-500); line-height: 1.55; margin-bottom: 0.75rem; flex: 1;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .event-meta-row {
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      font-size: 0.78rem; color: var(--gray-500); margin-bottom: 0.75rem;
+    }
+    .event-meta-row span { display: flex; align-items: center; gap: 0.3rem; }
+    .event-meta-row i   { color: var(--gold); }
+
+    .event-footer { padding: 0 1.2rem 1.2rem; display: flex; gap: 0.5rem; }
+
+    /* Modal event detail */
+    .detail-img { width: 100%; height: 240px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 1.25rem; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 1rem 0; }
+    .detail-item label { font-size: 0.75rem; font-weight: 700; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.2rem; }
+    .detail-item span  { font-size: 0.9rem; color: var(--navy); font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+    Campus<span>Events</span>
+  </a>
+  <button class="navbar-toggle" onclick="document.querySelector('.navbar-nav').classList.toggle('open')">
+    <i class="fas fa-bars"></i>
+  </button>
+  <ul class="navbar-nav" id="main-nav">
+    <li><a href="index.html" class="nav-link">Home</a></li>
+    <li><a href="student-dashboard.html" class="nav-link active">Events</a></li>
+    <li><a href="my-events.html" class="nav-link" id="my-events-link" style="display:none">My Events</a></li>
+    <li><a href="login.html" class="nav-link" id="login-link">Login</a></li>
+    <li><a href="register.html" class="nav-link btn-gold" id="reg-link">Register</a></li>
+    <li><a href="#" class="nav-link" id="logout-link" style="display:none" onclick="doLogout()">Logout</a></li>
+  </ul>
+</nav>
+
+<!-- Page hero -->
+<div class="page-hero">
+  <div class="container">
+    <h1><i class="fas fa-calendar-alt" style="color:var(--gold)"></i> Upcoming Events</h1>
+    <p>Discover events across all departments and register in one click.</p>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="filters-bar">
+  <div class="container">
+    <div class="filters-inner">
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input type="text" id="search-input" placeholder="Search events by name, venue…" oninput="applyFilters()"/>
+      </div>
+      <button class="filter-pill active" data-cat="All" onclick="setCat(this)">All</button>
+      <button class="filter-pill" data-cat="Cultural"  onclick="setCat(this)">Cultural</button>
+      <button class="filter-pill" data-cat="Technical" onclick="setCat(this)">Technical</button>
+      <button class="filter-pill" data-cat="Sports"    onclick="setCat(this)">Sports</button>
+      <button class="filter-pill" data-cat="Workshop"  onclick="setCat(this)">Workshop</button>
+      <button class="filter-pill" data-cat="Seminar"   onclick="setCat(this)">Seminar</button>
+      <button class="filter-pill" data-cat="Other"     onclick="setCat(this)">Other</button>
+    </div>
+  </div>
+</div>
+
+<!-- Events grid -->
+<section class="events-section">
+  <div class="container">
+    <div id="results-count" class="mb-2" style="font-size:0.875rem;color:var(--gray-500)"></div>
+    <div class="events-grid" id="events-grid">
+      <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div><p>Loading events…</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- Event Detail Modal -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Event Details</span>
+      <button class="modal-close" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+      <button class="btn btn-primary" id="modal-reg-btn" onclick="modalRegister()"></button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <p>© 2024 CampusEvents Portal &nbsp;|&nbsp; <a href="admin-login.html">Admin</a></p>
+</footer>
+
+<div id="toast-container"></div>
+<script src="assets/js/api.js"></script>
+<script>
+  let allEvents = [];
+  let myRegistrations = new Set(); // event IDs I'm registered for
+  let currentCategory = 'All';
+  let currentEventId = null;
+  const user = getUser();
+
+  // Update nav
+  if (user) {
+    document.getElementById('my-events-link').style.display = '';
+    document.getElementById('login-link').style.display = 'none';
+    document.getElementById('reg-link').style.display = 'none';
+    document.getElementById('logout-link').style.display = '';
+  }
+
+  function doLogout() { logout(); window.location.href = 'index.html'; }
+
+  async function loadPage() {
+    try {
+      allEvents = await EventsAPI.getAll('?upcoming=true');
+      if (user && user.role === 'student') {
+        const myRegs = await RegistrationsAPI.getMy();
+        myRegs.forEach(r => r.event && myRegistrations.add(r.event._id));
+      }
+      renderEvents(allEvents);
+    } catch (err) {
+      document.getElementById('events-grid').innerHTML = `
+        <div class="empty-state" style="grid-column:1/-1">
+          <i class="fas fa-plug"></i>
+          <p>Could not connect to server. Please ensure the backend is running on port 5000.</p>
+        </div>`;
+    }
+  }
+
+  function setCat(btn) {
+    document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    currentCategory = btn.dataset.cat;
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const q = document.getElementById('search-input').value.toLowerCase();
+    let filtered = allEvents;
+    if (currentCategory !== 'All') filtered = filtered.filter(e => e.category === currentCategory);
+    if (q) filtered = filtered.filter(e =>
+      e.title.toLowerCase().includes(q) ||
+      e.venue.toLowerCase().includes(q) ||
+      (e.organizer || '').toLowerCase().includes(q)
+    );
+    renderEvents(filtered);
+  }
+
+  const catCls = { Cultural:'badge-cultural',Technical:'badge-technical',Sports:'badge-sports',Workshop:'badge-workshop',Seminar:'badge-seminar',Other:'badge-other' };
+
+  function renderEvents(events) {
+    const grid = document.getElementById('events-grid');
+    document.getElementById('results-count').textContent = `Showing ${events.length} event${events.length !== 1 ? 's' : ''}`;
+
+    if (!events.length) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <i class="fas fa-calendar-xmark"></i><p>No events found matching your filters.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML = events.map(e => {
+      const full = e.registeredCount >= e.totalSeats;
+      const isReg = myRegistrations.has(e._id);
+      const pct = Math.min((e.registeredCount / e.totalSeats) * 100, 100);
+      return `
+      <div class="event-card">
+        <div class="event-img-wrap">
+          <img class="event-img" src="${e.imageUrl || 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=800'}" alt="${e.title}" loading="lazy"/>
+          <span class="badge ${catCls[e.category] || 'badge-other'} cat-badge">${e.category}</span>
+          ${full ? '<span class="full-badge">FULL</span>' : ''}
+        </div>
+        <div class="event-body">
+          <div class="event-title">${e.title}</div>
+          <div class="event-desc">${e.description}</div>
+          <div class="event-meta-row">
+            <span><i class="fas fa-calendar"></i>${formatDate(e.date)}</span>
+            <span><i class="fas fa-clock"></i>${e.time}</span>
+          </div>
+          <div class="event-meta-row">
+            <span><i class="fas fa-map-marker-alt"></i>${e.venue}</span>
+            ${e.organizer ? `<span><i class="fas fa-user-tie"></i>${e.organizer}</span>` : ''}
+          </div>
+          <div class="seat-bar-wrap">
+            <div class="seat-bar-bg"><div class="seat-bar-fill ${full?'full':''}" style="width:${pct}%"></div></div>
+            <div class="seat-bar-label">${full ? 'Fully Booked' : `${e.totalSeats-e.registeredCount} seats available`} · ${e.registeredCount}/${e.totalSeats}</div>
+          </div>
+        </div>
+        <div class="event-footer">
+          <button class="btn btn-secondary btn-sm" onclick="openDetail('${e._id}')"><i class="fas fa-eye"></i> Details</button>
+          ${user && user.role === 'student'
+            ? isReg
+              ? `<button class="btn btn-danger btn-sm" onclick="cancelReg('${e._id}', this)"><i class="fas fa-times"></i> Cancel</button>`
+              : full
+                ? `<button class="btn btn-sm" disabled style="background:var(--gray-200);color:var(--gray-400)">Fully Booked</button>`
+                : `<button class="btn btn-primary btn-sm" onclick="registerEvent('${e._id}', this)"><i class="fas fa-plus"></i> Register</button>`
+            : `<a href="login.html" class="btn btn-primary btn-sm"><i class="fas fa-sign-in-alt"></i> Login to Register</a>`
+          }
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  async function registerEvent(eventId, btn) {
+    if (!requireStudent()) return;
+    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    try {
+      await RegistrationsAPI.register(eventId);
+      myRegistrations.add(eventId);
+      // Update registered count locally
+      const ev = allEvents.find(e => e._id === eventId);
+      if (ev) ev.registeredCount++;
+      showToast('Successfully registered!', 'success');
+      applyFilters();
+    } catch (err) {
+      showToast(err.message, 'error');
+      btn.disabled = false; btn.innerHTML = '<i class="fas fa-plus"></i> Register';
+    }
+  }
+
+  async function cancelReg(eventId, btn) {
+    if (!confirm('Cancel your registration for this event?')) return;
+    btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    try {
+      await RegistrationsAPI.cancel(eventId);
+      myRegistrations.delete(eventId);
+      const ev = allEvents.find(e => e._id === eventId);
+      if (ev && ev.registeredCount > 0) ev.registeredCount--;
+      showToast('Registration cancelled.', 'info');
+      applyFilters();
+    } catch (err) {
+      showToast(err.message, 'error');
+      btn.disabled = false; btn.innerHTML = '<i class="fas fa-times"></i> Cancel';
+    }
+  }
+
+  function openDetail(eventId) {
+    currentEventId = eventId;
+    const e = allEvents.find(ev => ev._id === eventId);
+    if (!e) return;
+
+    const full = e.registeredCount >= e.totalSeats;
+    const isReg = myRegistrations.has(e._id);
+
+    document.getElementById('modal-title').textContent = e.title;
+    document.getElementById('modal-body').innerHTML = `
+      <img class="detail-img" src="${e.imageUrl || 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=800'}" alt="${e.title}"/>
+      <div>${categoryBadge(e.category)} ${!isUpcoming(e.date) ? '<span class="badge badge-danger">Past Event</span>' : ''}</div>
+      <p style="margin-top:0.75rem;color:var(--gray-600);line-height:1.65;font-size:0.9rem">${e.description}</p>
+      <div class="detail-grid">
+        <div class="detail-item"><label>Date</label><span>${formatDate(e.date)}</span></div>
+        <div class="detail-item"><label>Time</label><span>${e.time}</span></div>
+        <div class="detail-item"><label>Venue</label><span>${e.venue}</span></div>
+        <div class="detail-item"><label>Organizer</label><span>${e.organizer || '—'}</span></div>
+        <div class="detail-item"><label>Total Seats</label><span>${e.totalSeats}</span></div>
+        <div class="detail-item"><label>Available</label><span style="color:${full?'var(--danger)':'var(--success)'}">${full ? 'Fully Booked' : e.totalSeats - e.registeredCount}</span></div>
+      </div>
+      ${seatBar(e.registeredCount, e.totalSeats)}
+    `;
+
+    const regBtn = document.getElementById('modal-reg-btn');
+    if (user && user.role === 'student') {
+      if (isReg) {
+        regBtn.textContent = 'Cancel Registration';
+        regBtn.className = 'btn btn-danger';
+      } else if (full) {
+        regBtn.textContent = 'Fully Booked';
+        regBtn.className = 'btn btn-sm';
+        regBtn.disabled = true;
+        regBtn.style.background = 'var(--gray-200)';
+        regBtn.style.color = 'var(--gray-400)';
+      } else {
+        regBtn.innerHTML = '<i class="fas fa-plus"></i> Register Now';
+        regBtn.className = 'btn btn-primary';
+        regBtn.disabled = false;
+        regBtn.style = '';
+      }
+    } else {
+      regBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login to Register';
+      regBtn.className = 'btn btn-primary';
+      regBtn.onclick = () => window.location.href = 'login.html';
+    }
+
+    document.getElementById('detail-modal').classList.add('active');
+  }
+
+  async function modalRegister() {
+    if (!currentEventId) return;
+    const e = allEvents.find(ev => ev._id === currentEventId);
+    const isReg = myRegistrations.has(currentEventId);
+    const btn = document.getElementById('modal-reg-btn');
+
+    if (isReg) {
+      if (!confirm('Cancel your registration?')) return;
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      try {
+        await RegistrationsAPI.cancel(currentEventId);
+        myRegistrations.delete(currentEventId);
+        if (e && e.registeredCount > 0) e.registeredCount--;
+        showToast('Registration cancelled.', 'info');
+        closeModal();
+        applyFilters();
+      } catch (err) { showToast(err.message, 'error'); btn.disabled = false; }
+    } else {
+      btn.disabled = true; btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+      try {
+        await RegistrationsAPI.register(currentEventId);
+        myRegistrations.add(currentEventId);
+        if (e) e.registeredCount++;
+        showToast('Successfully registered!', 'success');
+        closeModal();
+        applyFilters();
+      } catch (err) { showToast(err.message, 'error'); btn.disabled = false; }
+    }
+  }
+
+  function closeModal() { document.getElementById('detail-modal').classList.remove('active'); }
+
+  // Close modal on overlay click
+  document.getElementById('detail-modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  loadPage();
+</script>
+</body>
+</html>

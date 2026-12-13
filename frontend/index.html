@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>CampusEvents — College Event Registration Portal</title>
+  <link rel="stylesheet" href="assets/css/style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    /* ---- Hero ---- */
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 50%, #0d2144 100%);
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: url('https://images.unsplash.com/photo-1562774053-701939374585?w=1600') center/cover no-repeat;
+      opacity: 0.08;
+    }
+
+    /* Floating shapes */
+    .hero-shape {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,162,39,0.15), transparent 70%);
+      pointer-events: none;
+    }
+    .hero-shape-1 { width: 600px; height: 600px; top: -200px; right: -150px; }
+    .hero-shape-2 { width: 400px; height: 400px; bottom: -100px; left: -100px; }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(201,162,39,0.15);
+      border: 1px solid rgba(201,162,39,0.3);
+      color: var(--gold);
+      padding: 0.35rem 0.9rem;
+      border-radius: 100px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      color: var(--white);
+      line-height: 1.15;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero h1 span { color: var(--gold); }
+
+    .hero p {
+      font-size: 1.1rem;
+      color: rgba(255,255,255,0.75);
+      max-width: 520px;
+      margin-bottom: 2rem;
+      line-height: 1.7;
+    }
+
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+    .hero-stats {
+      display: flex;
+      gap: 2.5rem;
+      margin-top: 3.5rem;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {}
+    .stat-number {
+      font-family: var(--font-heading);
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--gold);
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      color: rgba(255,255,255,0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* ---- Events preview ---- */
+    .events-preview {
+      padding: 5rem 0;
+      background: var(--white);
+    }
+
+    .event-card {
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      background: var(--white);
+      border: 1px solid var(--gray-100);
+    }
+
+    .event-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-md); }
+
+    .event-card-img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+    }
+
+    .event-card-body { padding: 1.2rem; }
+
+    .event-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--gray-500);
+      margin: 0.6rem 0;
+    }
+
+    .event-meta i { color: var(--gold); font-size: 0.75rem; }
+
+    /* ---- Features section ---- */
+    .features {
+      padding: 5rem 0;
+      background: var(--gray-50);
+    }
+
+    .feature-card {
+      background: var(--white);
+      border-radius: var(--radius-md);
+      padding: 2rem;
+      text-align: center;
+      border: 1px solid var(--gray-100);
+      transition: var(--transition);
+    }
+
+    .feature-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); border-color: var(--gold); }
+
+    .feature-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1.2rem;
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+
+    .feature-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+    .feature-card p  { font-size: 0.875rem; color: var(--gray-500); line-height: 1.6; }
+
+    /* ---- CTA section ---- */
+    .cta-section {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      padding: 5rem 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(201,162,39,0.1) 0%, transparent 70%);
+    }
+
+    .cta-section h2 { color: var(--white); font-size: 2.2rem; margin-bottom: 1rem; position: relative; }
+    .cta-section p  { color: rgba(255,255,255,0.7); margin-bottom: 2rem; position: relative; }
+    .cta-section .btn-primary { position: relative; }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <a href="index.html" class="navbar-brand">
+    <div class="brand-icon"><i class="fas fa-graduation-cap"></i></div>
+    Campus<span>Events</span>
+  </a>
+  <button class="navbar-toggle" onclick="document.querySelector('.navbar-nav').classList.toggle('open')">
+    <i class="fas fa-bars"></i>
+  </button>
+  <ul class="navbar-nav" id="main-nav">
+    <li><a href="index.html" class="nav-link active">Home</a></li>
+    <li><a href="student-dashboard.html" class="nav-link">Events</a></li>
+    <li><a href="login.html" class="nav-link">Login</a></li>
+    <li><a href="register.html" class="nav-link btn-gold">Register</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-shape hero-shape-1"></div>
+  <div class="hero-shape hero-shape-2"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <i class="fas fa-star"></i> Your Campus, Your Events
+      </div>
+      <h1>Discover &amp; Register for <span>Campus Events</span></h1>
+      <p>
+        Stay connected with everything happening on campus. Browse upcoming events,
+        register in one click, and never miss an experience that matters.
+      </p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn btn-primary btn-lg">
+          <i class="fas fa-user-plus"></i> Get Started
+        </a>
+        <a href="student-dashboard.html" class="btn btn-outline btn-lg" style="color:#fff;border-color:rgba(255,255,255,0.4)">
+          <i class="fas fa-calendar-alt"></i> Browse Events
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <div class="stat-number" id="stat-events">—</div>
+          <div class="stat-label">Upcoming Events</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">6</div>
+          <div class="stat-label">Categories</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-number">100%</div>
+          <div class="stat-label">Free to Join</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="features">
+  <div class="container">
+    <div class="section-header">
+      <h2>Everything You Need</h2>
+      <div class="section-divider"></div>
+      <p>A complete platform for students to engage with campus life and for administrators to manage it all.</p>
+    </div>
+    <div class="grid-3">
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-search"></i></div>
+        <h3>Discover Events</h3>
+        <p>Browse all upcoming events filtered by category, date, or keyword search. Find exactly what interests you.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-bolt"></i></div>
+        <h3>One-Click Registration</h3>
+        <p>Register for any event instantly. Seat availability is shown in real time so you never get surprised.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-bookmark"></i></div>
+        <h3>Track Your Events</h3>
+        <p>Your personal event dashboard keeps all your registrations organized and lets you cancel if plans change.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-cog"></i></div>
+        <h3>Admin Control Panel</h3>
+        <p>Admins can create, edit, and delete events, monitor registrations, and manage participants effortlessly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-shield-alt"></i></div>
+        <h3>Secure &amp; Private</h3>
+        <p>JWT-based authentication keeps your account secure. Student and admin access are fully separated.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+        <h3>Mobile Friendly</h3>
+        <p>Fully responsive design — register for events on your phone, tablet, or desktop with equal ease.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured Events Preview -->
+<section class="events-preview">
+  <div class="container">
+    <div class="section-header">
+      <h2>Upcoming Events</h2>
+      <div class="section-divider"></div>
+      <p>A sneak peek at what's coming up. Log in to register.</p>
+    </div>
+    <div class="grid-3" id="preview-events">
+      <div class="loading-state"><div class="spinner"></div></div>
+    </div>
+    <div class="text-center mt-3">
+      <a href="student-dashboard.html" class="btn btn-secondary">
+        View All Events <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <h2>Ready to Dive In?</h2>
+    <p>Create your free student account and start exploring campus events today.</p>
+    <a href="register.html" class="btn btn-primary btn-lg">
+      <i class="fas fa-rocket"></i> Create Free Account
+    </a>
+    <p style="margin-top:1.2rem;font-size:0.85rem;">
+      Already have an account? <a href="login.html" style="color:var(--gold);font-weight:600;">Log in →</a>
+    </p>
+  </div>
+</section>
+
+<footer>
+  <p>© 2024 CampusEvents Portal &nbsp;|&nbsp; Built with ❤ for college life &nbsp;|&nbsp;
+    <a href="admin-login.html">Admin Login</a>
+  </p>
+</footer>
+
+<div id="toast-container"></div>
+
+<script src="assets/js/api.js"></script>
+<script>
+  // Update nav based on auth state
+  const user = getUser();
+  if (user) {
+    const nav = document.getElementById('main-nav');
+    if (user.role === 'student') {
+      nav.innerHTML = `
+        <li><a href="index.html" class="nav-link active">Home</a></li>
+        <li><a href="student-dashboard.html" class="nav-link">Events</a></li>
+        <li><a href="my-events.html" class="nav-link">My Events</a></li>
+        <li><a href="#" class="nav-link btn-gold" onclick="logout();location.href='index.html'">Logout</a></li>
+      `;
+    }
+  }
+
+  // Load event count
+  EventsAPI.getAll('?upcoming=true').then(events => {
+    document.getElementById('stat-events').textContent = events.length;
+
+    // Show first 3 events
+    const container = document.getElementById('preview-events');
+    if (!events.length) {
+      container.innerHTML = '<div class="empty-state"><i class="fas fa-calendar-xmark"></i><p>No upcoming events yet.</p></div>';
+      return;
+    }
+
+    const catColors = { Cultural:'badge-cultural', Technical:'badge-technical', Sports:'badge-sports', Workshop:'badge-workshop', Seminar:'badge-seminar', Other:'badge-other' };
+
+    container.innerHTML = events.slice(0, 3).map(e => `
+      <div class="event-card">
+        <img class="event-card-img"
+          src="${e.imageUrl || 'https://images.unsplash.com/photo-1523580494863-6f3031224c94?w=800'}"
+          alt="${e.title}" loading="lazy" />
+        <div class="event-card-body">
+          <span class="badge ${catColors[e.category] || 'badge-other'}">${e.category}</span>
+          <h3 class="card-title mt-1">${e.title}</h3>
+          <div class="event-meta">
+            <span><i class="fas fa-calendar"></i> ${formatDate(e.date)}</span>
+          </div>
+          <div class="event-meta">
+            <span><i class="fas fa-map-marker-alt"></i> ${e.venue}</span>
+          </div>
+          ${seatBar(e.registeredCount, e.totalSeats)}
+          <a href="login.html" class="btn btn-primary btn-sm full-width mt-2">Register Now</a>
+        </div>
+      </div>
+    `).join('');
+  }).catch(() => {
+    document.getElementById('preview-events').innerHTML = `
+      <div class="empty-state" style="grid-column:1/-1">
+        <i class="fas fa-plug"></i>
+        <p>Could not load events. Make sure the backend server is running.</p>
+      </div>`;
+  });
+</script>
+</body>
+</html>
